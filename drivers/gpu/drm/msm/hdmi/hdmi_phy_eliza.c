@@ -51,6 +51,7 @@ struct hdmi_eliza_phy_pll_reg_cfg {
 
 struct hdmi_pll_eliza {
 	struct device *dev;
+	struct hdmi_phy *phy;
 	struct clk_hw clk_hw;
 	unsigned long rate;
 };
@@ -89,7 +90,7 @@ static const struct hdmi_pll_eliza_mpll mpll_lut[] = {
 
 static struct hdmi_phy *pll_get_phy(struct hdmi_pll_eliza *pll)
 {
-	return dev_get_drvdata(pll->dev);
+	return pll->phy;
 }
 
 static const struct hdmi_eliza_phy_pll_reg_cfg *
@@ -493,10 +494,9 @@ static const struct clk_init_data pll_init = {
 	.num_parents = 1,
 };
 
-int msm_hdmi_pll_eliza_init(struct platform_device *pdev)
+int msm_hdmi_pll_eliza_init(struct hdmi_phy *phy)
 {
-	struct device *dev = &pdev->dev;
-	struct hdmi_phy *phy = platform_get_drvdata(pdev);
+	struct device *dev = &phy->pdev->dev;
 	struct hdmi_pll_eliza *pll;
 	int ret;
 
@@ -505,6 +505,7 @@ int msm_hdmi_pll_eliza_init(struct platform_device *pdev)
 		return -ENOMEM;
 
 	pll->dev = dev;
+	pll->phy = phy;
 	pll->clk_hw.init = &pll_init;
 	phy->pll_hw = &pll->clk_hw;
 
