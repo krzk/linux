@@ -359,8 +359,9 @@ static void msm_hdmi_bridge_atomic_post_disable(struct drm_bridge *bridge,
 	mutex_lock(&hdmi->state_mutex);
 	msm_hdmi_set_mode(hdmi, hdmi->hpd_enabled);
 
+	msm_hdmi_phy_powerdown(phy);
+
 	if (hdmi->power_on) {
-		msm_hdmi_phy_powerdown(phy);
 		msm_hdmi_clk_unprepare(bridge);
 		msm_hdmi_phy_deinit(phy);
 
