@@ -521,11 +521,31 @@ static enum drm_mode_status msm_hdmi_bridge_tmds_char_rate_valid(const struct dr
 		return MODE_OK;
 	} else {
 		struct dev_pm_opp *opp;
-		unsigned long pclk_rate = tmds_rate;
+		unsigned long pclk_rate;
 
 		if (mode->clock > 600000)
 			return MODE_CLOCK_HIGH;
 
+		/*
+		 * Don't round rate when pixclock is not properly parented or
+		 * PHY block is off, because it would return useless rate.
+		 */
+		scoped_guard(mutex, &hdmi->state_mutex) {
+			if (hdmi->power_on && hdmi->extp_clk)
+				actual = clk_round_rate(hdmi->extp_clk, tmds_rate);
+			else
+				actual = tmds_rate;
+		}
+
+		/* 174499999 Hz for 174500000 Hz is fine */
+		if ((actual < tmds_rate - 1) || (actual > tmds_rate + 1))
+			return MODE_CLOCK_RANGE;
+
+		/*
+		 * Look up the OPP for the rounded rate, just like
+		 * dev_pm_opp_set_rate() will do when enabling the bridge.
+		 */
+		pclk_rate = actual;
 		opp = dev_pm_opp_find_freq_ceil(&hdmi->pdev->dev, &pclk_rate);
 		if (!IS_ERR(opp)) {
 			dev_pm_opp_put(opp);
@@ -540,22 +560,7 @@ static enum drm_mode_status msm_hdmi_bridge_tmds_char_rate_valid(const struct dr
 			return MODE_ERROR;
 		}
 
-		/*
-		 * Don't round rate when pixclock is not properly parented or
-		 * PHY block is off, because it would return useless rate.
-		 */
-		scoped_guard(mutex, &hdmi->state_mutex) {
-			if (hdmi->power_on && hdmi->extp_clk)
-				actual = clk_round_rate(hdmi->extp_clk, tmds_rate);
-			else
-				actual = tmds_rate;
-		}
-
-		/* 174499999 Hz for 174500000 Hz is fine */
-		if ((actual >= tmds_rate - 1) && (actual <= tmds_rate + 1))
-			return MODE_OK;
-
-		return MODE_CLOCK_RANGE;
+		return MODE_OK;
 	}
 }
 
