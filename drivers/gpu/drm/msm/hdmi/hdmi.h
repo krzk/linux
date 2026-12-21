@@ -216,7 +216,7 @@ void __exit msm_hdmi_phy_driver_unregister(void);
 int msm_hdmi_pll_8960_init(struct platform_device *pdev);
 int msm_hdmi_pll_8996_init(struct platform_device *pdev);
 int msm_hdmi_pll_8998_init(struct platform_device *pdev);
-int msm_hdmi_pll_eliza_init(struct platform_device *pdev);
+int msm_hdmi_pll_eliza_init(struct hdmi_phy *phy);
 #else
 static inline int msm_hdmi_pll_8960_init(struct platform_device *pdev)
 {
@@ -233,7 +233,7 @@ static inline int msm_hdmi_pll_8998_init(struct platform_device *pdev)
 	return -ENODEV;
 }
 
-static inline int msm_hdmi_pll_eliza_init(struct platform_device *pdev)
+static inline int msm_hdmi_pll_eliza_init(struct hdmi_phy *phy)
 {
 	return -ENODEV;
 }

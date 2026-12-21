@@ -136,12 +136,12 @@ void msm_hdmi_phy_powerdown(struct hdmi_phy *phy)
 	phy->cfg->powerdown(phy);
 }
 
-static int msm_hdmi_phy_pll_init(struct platform_device *pdev,
-			     enum hdmi_phy_type type)
+static int msm_hdmi_phy_pll_init(struct hdmi_phy *phy)
 {
+	struct platform_device *pdev = phy->pdev;
 	int ret;
 
-	switch (type) {
+	switch (phy->cfg->type) {
 	case MSM_HDMI_PHY_8960:
 		ret = msm_hdmi_pll_8960_init(pdev);
 		break;
@@ -152,7 +152,7 @@ static int msm_hdmi_phy_pll_init(struct platform_device *pdev,
 		ret = msm_hdmi_pll_8998_init(pdev);
 		break;
 	case MSM_HDMI_PHY_ELIZA:
-		ret = msm_hdmi_pll_eliza_init(pdev);
+		ret = msm_hdmi_pll_eliza_init(phy);
 		break;
 	/*
 	 * we don't have PLL support for these, don't report an error for now
@@ -202,10 +202,7 @@ static int msm_hdmi_phy_probe(struct platform_device *pdev)
 	if (ret)
 		goto err_pm_disable;
 
-	/* PLL clock ops need drvdata, including during clock registration */
-	platform_set_drvdata(pdev, phy);
-
-	ret = msm_hdmi_phy_pll_init(pdev, phy->cfg->type);
+	ret = msm_hdmi_phy_pll_init(phy);
 	if (ret) {
 		DRM_DEV_ERROR(dev, "couldn't init PLL\n");
 		msm_hdmi_phy_resource_disable(phy);
@@ -213,6 +210,8 @@ static int msm_hdmi_phy_probe(struct platform_device *pdev)
 	}
 
 	msm_hdmi_phy_resource_disable(phy);
+
+	platform_set_drvdata(pdev, phy);
 
 	return 0;
 
