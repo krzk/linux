@@ -8,6 +8,7 @@
 #include <linux/gcd.h>
 #include <linux/iopoll.h>
 #include <linux/math.h>
+#include <linux/math64.h>
 #include <linux/minmax.h>
 #include <linux/types.h>
 
@@ -210,21 +211,24 @@ static int hdmi_eliza_pll_calculator(struct hdmi_pll_eliza *pll,
 	do_div(aux0, precision6);
 	cfg->quotient = aux0;
 
-	/* aux1 = ref_clk_int * bit_rate_divider */
-	aux1 = ref_clk_int * bit_rate_divider;
-
 	/*
-	 * aux2 = bit_rate * bit_rate_divider * 2**expon;
-	 * aux2 = aux2 - ((multiplier/2 + 16) * aux1 * 2**16);
-	 * aux2 = aux2 - aux1 *aux0;
+	 * Fractional part of the feedback divider as remainder/denominator:
+	 *   aux1 = ref_clk_int
+	 *   aux2 = bit_rate * 2**expon;
+	 *   aux2 = aux2 - ((multiplier/2 + 16) * aux1 * 2**16);
+	 *   aux2 = aux2 - aux1 * aux0;
+	 *
+	 * Reference programming sequence scales both aux1 and aux2 by
+	 * bit_rate_divider, which cancels out in the ratio.  Skip it so that
+	 * both values fit in 32 bits for gcd() and the divisions below.
 	 */
+	aux1 = ref_clk_int;
 
 	if (expon >= 0)
 		aux2 = bit_rate * (1UL << expon);
 	else
 		aux2 = bit_rate >> 1;
 
-	aux2 *= bit_rate_divider;
 	utemp = ((multiplier >> 1) + 16) * aux1;
 	aux2 = ((aux2 - utemp) * (1UL << 16)) - (cfg->quotient * aux1);
 
@@ -232,8 +236,10 @@ static int hdmi_eliza_pll_calculator(struct hdmi_pll_eliza *pll,
 		cfg->remainder = 0;
 		cfg->denominator = 1;
 	} else {
-		cfg->remainder = DIV_ROUND_UP_ULL(aux2, gcd(aux1, aux2));
-		cfg->denominator = DIV_ROUND_UP_ULL(aux1, gcd(aux1, aux2));
+		unsigned long aux_gcd = gcd(aux1, aux2);
+
+		cfg->remainder = div_u64(aux2, aux_gcd);
+		cfg->denominator = div_u64(aux1, aux_gcd);
 	}
 
 	/* tx_clk_div = log2(round(vco_freq/base_rate) * 2) */
