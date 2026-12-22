@@ -175,7 +175,7 @@ static int hdmi_eliza_pll_calculator(struct hdmi_pll_eliza *pll,
 
 	/* f_rx_vco = bit_rate * 2**floor(log2(6e9/bit_rate)); */
 	utemp = 6e9;
-	f_rx_vco = DIV64_U64_ROUND_UP(utemp, bit_rate);
+	f_rx_vco = div64_u64(utemp, bit_rate);
 	f_rx_vco = ilog2(f_rx_vco);
 	f_rx_vco = bit_rate * (1UL << f_rx_vco);
 
@@ -242,9 +242,11 @@ static int hdmi_eliza_pll_calculator(struct hdmi_pll_eliza *pll,
 		cfg->denominator = div_u64(aux1, aux_gcd);
 	}
 
-	/* tx_clk_div = log2(round(vco_freq/base_rate) * 2) */
-	utemp = DIV64_U64_ROUND_UP(vco_freq, base_rate);
-	cfg->tx_clk_div = ilog2(utemp * 2);
+	/*
+	 * tx_clk_div = log2(vco_freq/base_rate * 2), where vco_freq/base_rate
+	 * is 2**expon (or 1/2 for expon == -1), so simply expon + 1.
+	 */
+	cfg->tx_clk_div = expon + 1;
 
 	/*
 	 * FIXME: For rate 198000000, LUT has vco_freq 2 but calculator gives 3
