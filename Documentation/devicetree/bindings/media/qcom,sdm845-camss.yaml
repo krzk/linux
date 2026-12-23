@@ -17,7 +17,6 @@ properties:
     const: qcom,sdm845-camss
 
   clocks:
-    minItems: 36
     maxItems: 36
 
   clock-names:
@@ -60,7 +59,6 @@ properties:
       - const: vfe_lite_src
 
   interrupts:
-    minItems: 10
     maxItems: 10
 
   interrupt-names:
@@ -189,7 +187,6 @@ properties:
               - data-lanes
 
   reg:
-    minItems: 10
     maxItems: 10
 
   reg-names:

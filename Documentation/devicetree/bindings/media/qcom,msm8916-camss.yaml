@@ -18,7 +18,6 @@ properties:
     const: qcom,msm8916-camss
 
   clocks:
-    minItems: 19
     maxItems: 19
 
   clock-names:
@@ -44,7 +43,6 @@ properties:
       - const: vfe_axi
 
   interrupts:
-    minItems: 6
     maxItems: 6
 
   interrupt-names:
@@ -124,7 +122,6 @@ properties:
               - data-lanes
 
   reg:
-    minItems: 9
     maxItems: 9
 
   reg-names:

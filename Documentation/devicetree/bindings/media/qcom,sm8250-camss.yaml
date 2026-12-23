@@ -17,7 +17,6 @@ properties:
     const: qcom,sm8250-camss
 
   clocks:
-    minItems: 37
     maxItems: 37
 
   clock-names:
@@ -61,7 +60,6 @@ properties:
       - const: vfe_lite_csid
 
   interrupts:
-    minItems: 14
     maxItems: 14
 
   interrupt-names:
@@ -82,11 +80,9 @@ properties:
       - const: vfe_lite1
 
   iommus:
-    minItems: 8
     maxItems: 8
 
   interconnects:
-    minItems: 4
     maxItems: 4
 
   interconnect-names:
@@ -278,7 +274,6 @@ properties:
               - data-lanes
 
   reg:
-    minItems: 10
     maxItems: 10
 
   reg-names:
