@@ -3581,7 +3581,7 @@
 				 <0>,
 				 <0>, /* dp3 */
 				 <0>,
-				 <&mdss_hdmi_phy>; /* HDMI phy */
+				 <&mdss_hdmi_phy>;
 
 			power-domains = <&rpmhpd RPMHPD_MX>;
 			required-opps = <&rpmhpd_opp_low_svs>;
