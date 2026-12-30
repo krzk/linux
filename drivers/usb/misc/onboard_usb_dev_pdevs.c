@@ -24,9 +24,16 @@ struct pdev_list_entry {
 	struct list_head node;
 };
 
+#define ONBOARD_DEV_COMPATIBLE(_compat, _data)	_compat,
+
+static const char * const onboard_dev_compatibles[] = {
+	ONBOARD_DEV_LIST(ONBOARD_DEV_COMPATIBLE)
+	NULL
+};
+
 static bool of_is_onboard_usb_dev(struct device_node *np)
 {
-	return !!of_match_node(onboard_dev_match, np);
+	return of_device_compatible_match(np, onboard_dev_compatibles);
 }
 
 /**
